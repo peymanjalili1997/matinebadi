@@ -19,7 +19,7 @@ export function Footer({ onRequestConsultation }: FooterProps) {
   };
 
   return (
-    <footer className="relative overflow-hidden border-t border-white/[0.08] bg-[#07090F] pt-16 pb-28 text-[#EEF2FB] sm:pt-20 md:pb-10">
+    <footer className="relative overflow-hidden border-t border-white/[0.08] bg-[#07090F] pt-16 pb-8 text-[#EEF2FB] sm:pt-20 md:pb-10">
       {/* Subtle rising sapphire glow at bottom center */}
       <div
         aria-hidden="true"
@@ -132,17 +132,17 @@ export function Footer({ onRequestConsultation }: FooterProps) {
           delay={0.14}
           y={14}
           margin="0px"
-          className="flex flex-col items-start justify-between gap-4 border-t border-white/[0.08] pt-6 text-xs text-[#6F798F] sm:flex-row sm:items-center"
+          className="flex flex-col items-center justify-between gap-2.5 border-t border-white/[0.08] pt-6 text-center text-xs text-[#6F798F] md:flex-row md:gap-4 md:text-right"
         >
           <p>© ۱۴۰۵ {BRAND_INFO.fullName}. تمامی حقوق محفوظ است.</p>
 
-          <div className="flex items-center gap-6">
+          <div className="flex items-center justify-center gap-6">
             <span className="font-latin tracking-wide">{BRAND_INFO.englishName}</span>
             <button
               type="button"
               onClick={scrollToTop}
               aria-label="بازگشت به بالای صفحه"
-              className="inline-flex items-center gap-1.5 text-[#98A2B6] transition-colors hover:text-white cursor-pointer"
+              className="hidden items-center gap-1.5 text-[#98A2B6] transition-colors hover:text-white cursor-pointer md:inline-flex"
             >
               <span>بازگشت به بالا</span>
               <ArrowUp className="h-3.5 w-3.5" />
