@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react';
 import {
   SERVICES,
   TARGET_AUDIENCES,
@@ -24,6 +24,7 @@ export function TargetAudienceSection({
   const viewportRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const progressBarRef = useRef<HTMLDivElement>(null);
+  const mobileProgressBarRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<ScrollTrigger | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
 
@@ -93,6 +94,90 @@ export function TargetAudienceSection({
     };
   }, []);
 
+  // RTL-safe mobile/tablet horizontal swipe tracker using card centers relative to viewport
+  useEffect(() => {
+    const viewport = viewportRef.current;
+    const track = trackRef.current;
+    if (!viewport || !track) return;
+
+    let rafId = 0;
+
+    const updateFromScroll = () => {
+      if (window.innerWidth >= 1024) return;
+      const cards = Array.from(track.children) as HTMLElement[];
+      if (cards.length === 0) return;
+
+      const vpRect = viewport.getBoundingClientRect();
+      const vpCenter = vpRect.left + vpRect.width * 0.5;
+
+      let closestIdx = 0;
+      let closestDist = Infinity;
+
+      const centers = cards.map((card, idx) => {
+        const rect = card.getBoundingClientRect();
+        const center = rect.left + rect.width * 0.5;
+        const dist = Math.abs(center - vpCenter);
+        if (dist < closestDist) {
+          closestDist = dist;
+          closestIdx = idx;
+        }
+        return center;
+      });
+
+      setActiveIndex((prev) => (prev === closestIdx ? prev : closestIdx));
+
+      const bar = mobileProgressBarRef.current;
+      if (bar && centers.length > 1) {
+        const firstCenter = centers[0];
+        const lastCenter = centers[centers.length - 1];
+        const totalSpan = firstCenter - lastCenter;
+        if (Math.abs(totalSpan) > 1) {
+          const raw = (firstCenter - vpCenter) / totalSpan;
+          const clamped = Math.min(1, Math.max(0, raw));
+          const stepped = (1 + clamped * (cards.length - 1)) / cards.length;
+          bar.style.transform = `scaleX(${stepped})`;
+        }
+      }
+    };
+
+    const scheduleUpdate = () => {
+      window.cancelAnimationFrame(rafId);
+      rafId = window.requestAnimationFrame(updateFromScroll);
+    };
+
+    // Double-rAF on layout/breakpoint changes ensures GSAP matchMedia cleanup has settled first
+    const scheduleSettledUpdate = () => {
+      window.cancelAnimationFrame(rafId);
+      rafId = window.requestAnimationFrame(() => {
+        rafId = window.requestAnimationFrame(updateFromScroll);
+      });
+    };
+
+    scheduleUpdate();
+    viewport.addEventListener('scroll', scheduleUpdate, { passive: true });
+    viewport.addEventListener('scrollend', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleSettledUpdate);
+
+    const mq = window.matchMedia('(min-width: 1024px)');
+    mq.addEventListener('change', scheduleSettledUpdate);
+
+    const ro =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(scheduleSettledUpdate)
+        : null;
+    ro?.observe(viewport);
+    ro?.observe(track);
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      viewport.removeEventListener('scroll', scheduleUpdate);
+      viewport.removeEventListener('scrollend', scheduleUpdate);
+      window.removeEventListener('resize', scheduleSettledUpdate);
+      mq.removeEventListener('change', scheduleSettledUpdate);
+      ro?.disconnect();
+    };
+  }, []);
+
   const handleJumpToAudience = (index: number) => {
     setActiveIndex(index);
     const st = triggerRef.current;
@@ -138,6 +223,22 @@ export function TargetAudienceSection({
               </p>
             </div>
 
+            <div className="flex flex-col gap-3 lg:hidden">
+              <div className="flex items-center justify-between text-xs text-[#556075] dark:text-[#98A2B6]">
+                <span>{TARGET_AUDIENCES[activeIndex]?.label}</span>
+                <span className="font-semibold text-[#0B0E17] tabular-nums dark:text-white">
+                  {activeNumberFa} / {TOTAL_AUDIENCES_FA}
+                </span>
+              </div>
+              <div className="h-px w-full overflow-hidden bg-[#0B0E17]/[0.12] dark:bg-white/[0.12]">
+                <div
+                  ref={mobileProgressBarRef}
+                  className="h-full w-full origin-right bg-[#0B0E17] transition-transform duration-150 ease-out dark:bg-white"
+                  style={{ transform: `scaleX(${1 / TARGET_AUDIENCES.length})` }}
+                />
+              </div>
+            </div>
+
             <div className="hidden lg:flex lg:min-w-[260px] lg:flex-col lg:items-end lg:gap-3">
               <div className="flex items-center gap-2 text-xs text-[#556075] dark:text-[#98A2B6]">
                 <span>برای مرور افقی اسکرول کنید</span>
@@ -160,7 +261,7 @@ export function TargetAudienceSection({
         {/* Horizontal Showcase Viewport (pinned scroll on lg+, swipe-snap on mobile/tablet) */}
         <div
           ref={viewportRef}
-          className="mt-12 overflow-x-auto pb-4 lg:mt-14 lg:overflow-visible lg:pb-0"
+          className="mt-10 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:mt-14 lg:overflow-visible lg:pb-0"
         >
           <div
             ref={trackRef}
@@ -178,10 +279,6 @@ export function TargetAudienceSection({
                 <article
                   key={item.id}
                   data-audience-card={item.id}
-                  onMouseEnter={() => {
-                    if (window.innerWidth >= 1024) return;
-                    setActiveIndex(idx);
-                  }}
                   className={`group flex w-[84vw] max-w-[420px] shrink-0 snap-center flex-col justify-between border-r pr-6 pl-2 py-2 transition-colors duration-300 sm:pr-8 lg:w-[min(44vw,540px)] lg:max-w-none lg:pr-10 lg:pl-4 ${
                     isActive
                       ? 'border-[#0B0E17]/45 dark:border-white/45'
@@ -233,10 +330,10 @@ export function TargetAudienceSection({
                       onClick={() =>
                         onSelectServiceForConsultation(item.recommendedService)
                       }
-                      className="group/btn inline-flex items-center gap-2 text-sm font-medium text-[#0B0E17] transition-opacity hover:opacity-75 cursor-pointer dark:text-white dark:hover:opacity-80"
+                      className="group/btn inline-flex items-center gap-2 text-right text-sm font-medium text-[#0B0E17] transition-opacity hover:opacity-75 cursor-pointer dark:text-white dark:hover:opacity-80"
                     >
                       <span>گفت‌وگو درباره مسیر مناسب {item.label}</span>
-                      <ArrowLeft className="h-4 w-4 text-[#556075] transition-transform group-hover/btn:-translate-x-1 group-hover/btn:text-[#0B0E17] dark:text-[#98A2B6] dark:group-hover/btn:text-white" />
+                      <ArrowLeft className="h-4 w-4 shrink-0 text-[#556075] transition-transform group-hover/btn:-translate-x-1 group-hover/btn:text-[#0B0E17] dark:text-[#98A2B6] dark:group-hover/btn:text-white" />
                     </button>
                   </div>
                 </article>
@@ -245,7 +342,64 @@ export function TargetAudienceSection({
           </div>
         </div>
 
-        {/* Bottom Interactive Audience Index Strip */}
+        {/* Mobile Dash Indicators & Prev/Next Controls */}
+        <div className="mx-auto mt-7 flex max-w-[1320px] items-center justify-between px-6 sm:px-10 lg:hidden">
+          <div
+            role="tablist"
+            aria-label="نشانگر مخاطبان هدف"
+            className="flex items-center"
+          >
+            {TARGET_AUDIENCES.map((item, idx) => {
+              const isSelected = idx === activeIndex;
+              return (
+                <button
+                  key={item.id}
+                  role="tab"
+                  type="button"
+                  aria-selected={isSelected}
+                  aria-label={item.label}
+                  onClick={() => handleJumpToAudience(idx)}
+                  className="flex h-8 items-center px-1 cursor-pointer"
+                >
+                  <span
+                    className={`block h-1 rounded-full transition-all duration-300 ${
+                      isSelected
+                        ? 'w-7 bg-[#0B0E17] dark:bg-white'
+                        : 'w-2 bg-[#0B0E17]/20 hover:bg-[#0B0E17]/40 dark:bg-white/20 dark:hover:bg-white/40'
+                    }`}
+                  />
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => handleJumpToAudience(Math.max(0, activeIndex - 1))}
+              disabled={activeIndex === 0}
+              aria-label="مخاطب قبلی"
+              className="flex h-8 w-8 items-center justify-center rounded-full border border-[#0B0E17]/15 text-[#0B0E17] transition-all hover:border-[#0B0E17]/40 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer dark:border-white/15 dark:text-white dark:hover:border-white/40"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                handleJumpToAudience(
+                  Math.min(TARGET_AUDIENCES.length - 1, activeIndex + 1)
+                )
+              }
+              disabled={activeIndex === TARGET_AUDIENCES.length - 1}
+              aria-label="مخاطب بعدی"
+              className="flex h-8 w-8 items-center justify-center rounded-full border border-[#0B0E17]/15 text-[#0B0E17] transition-all hover:border-[#0B0E17]/40 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer dark:border-white/15 dark:text-white dark:hover:border-white/40"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
+
+        {/* Bottom Interactive Audience Index Strip (Desktop) */}
         <div className="mx-auto mt-8 hidden max-w-[1320px] px-6 sm:px-10 lg:block lg:px-12">
           <div className="grid grid-cols-5 gap-4 border-t border-[#0B0E17]/[0.09] pt-4 dark:border-white/[0.08]">
             {TARGET_AUDIENCES.map((item, idx) => {
