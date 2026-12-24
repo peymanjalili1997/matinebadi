@@ -69,30 +69,37 @@ export function AboutSection({ onRequestConsultation }: AboutSectionProps) {
               </dl>
 
               {/* Primary CTA + quiet text links */}
-              <div className="mt-9 flex flex-wrap items-center gap-6">
+              <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-6">
                 <button
                   type="button"
                   onClick={onRequestConsultation}
-                  className="btn-white-primary inline-flex items-center justify-center rounded-full px-6 py-3 text-sm font-semibold whitespace-nowrap cursor-pointer"
+                  className="btn-white-primary inline-flex w-full items-center justify-center rounded-full px-6 py-3.5 text-sm font-semibold whitespace-nowrap cursor-pointer sm:w-auto sm:py-3"
                 >
                   درخواست مشاوره
                 </button>
 
-                <a
-                  href="#services"
-                  className="group inline-flex items-center gap-1.5 text-sm font-medium text-[#1C2434] hover:text-[#0B0E17] whitespace-nowrap dark:text-[#EEF2FB] dark:hover:text-white"
-                >
-                  <span>مشاهده خدمات</span>
-                  <ArrowLeft className="h-4 w-4 text-[#556075] transition-transform group-hover:-translate-x-1 dark:text-[#98A2B6]" />
-                </a>
+                <div className="grid grid-cols-[1fr_auto_1fr] items-center py-1 sm:flex sm:items-center sm:gap-6 sm:py-0">
+                  <a
+                    href="#services"
+                    className="group inline-flex items-center justify-center gap-1.5 py-2 text-sm font-medium text-[#1C2434] hover:text-[#0B0E17] whitespace-nowrap dark:text-[#EEF2FB] dark:hover:text-white sm:py-0"
+                  >
+                    <span>مشاهده خدمات</span>
+                    <ArrowLeft className="h-4 w-4 text-[#556075] transition-transform group-hover:-translate-x-1 dark:text-[#98A2B6]" />
+                  </a>
 
-                <a
-                  href="#process"
-                  className="group inline-flex items-center gap-1.5 text-sm font-medium text-[#556075] hover:text-[#0B0E17] whitespace-nowrap dark:text-[#98A2B6] dark:hover:text-white"
-                >
-                  <span>مسیر همکاری</span>
-                  <ArrowLeft className="h-4 w-4 opacity-70 transition-transform group-hover:-translate-x-1" />
-                </a>
+                  <span
+                    aria-hidden="true"
+                    className="h-4 w-px bg-[#0B0E17]/[0.12] dark:bg-white/[0.12] sm:hidden"
+                  />
+
+                  <a
+                    href="#process"
+                    className="group inline-flex items-center justify-center gap-1.5 py-2 text-sm font-medium text-[#556075] hover:text-[#0B0E17] whitespace-nowrap dark:text-[#98A2B6] dark:hover:text-white sm:py-0"
+                  >
+                    <span>مسیر همکاری</span>
+                    <ArrowLeft className="h-4 w-4 opacity-70 transition-transform group-hover:-translate-x-1" />
+                  </a>
+                </div>
               </div>
             </ScrollReveal>
           </div>
