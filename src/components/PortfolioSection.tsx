@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowLeft, X } from 'lucide-react';
 import {
@@ -27,6 +27,55 @@ export function PortfolioSection({
 }: PortfolioSectionProps) {
   const [activeFilter, setActiveFilter] = useState<PortfolioFilter>('all');
   const [selectedProject, setSelectedProject] = useState<PortfolioItem | null>(null);
+  const filterBarRef = useRef<HTMLDivElement>(null);
+
+  const handleSelectFilter = (
+    optionId: PortfolioFilter,
+    buttonEl: HTMLButtonElement
+  ) => {
+    setActiveFilter(optionId);
+
+    const bar = filterBarRef.current;
+    if (!bar || bar.scrollWidth <= bar.clientWidth) return;
+
+    const buttons = Array.from(
+      bar.querySelectorAll<HTMLButtonElement>('button[role="tab"]')
+    );
+    const activeIdx = buttons.indexOf(buttonEl);
+    if (activeIdx === -1) return;
+
+    const barRect = bar.getBoundingClientRect();
+    const btnRect = buttonEl.getBoundingClientRect();
+    const pad = 6;
+
+    // First tab returns cleanly to the start (right edge in RTL)
+    if (activeIdx === 0) {
+      const deltaToStart = btnRect.right - (barRect.right - pad);
+      if (Math.abs(deltaToStart) > 1) {
+        bar.scrollBy({ left: deltaToStart, behavior: 'smooth' });
+      }
+      return;
+    }
+
+    // In RTL, a negative scrollBy({ left }) shifts content rightward to reveal items on the left.
+    const lastBtn = buttons[buttons.length - 1];
+    const lastRect = lastBtn.getBoundingClientRect();
+    const neededForLast = lastRect.left - (barRect.left + pad); // < 0 means last item is clipped on left
+    const rightRoomForActive = barRect.right - pad - btnRect.right; // > 0 means active tab can move right
+
+    let delta = 0;
+    if (btnRect.left < barRect.left + pad) {
+      delta = btnRect.left - (barRect.left + pad);
+    } else if (neededForLast < 0 && rightRoomForActive > 0) {
+      delta = -Math.min(-neededForLast, rightRoomForActive);
+    } else if (btnRect.right > barRect.right - pad) {
+      delta = btnRect.right - (barRect.right - pad);
+    }
+
+    if (Math.abs(delta) > 1) {
+      bar.scrollBy({ left: delta, behavior: 'smooth' });
+    }
+  };
 
   const visibleItems =
     activeFilter === 'all'
@@ -73,9 +122,10 @@ export function PortfolioSection({
           </div>
 
           <div
+            ref={filterBarRef}
             role="tablist"
             aria-label="فیلتر دسته‌بندی نمونه‌کارها"
-            className="flex w-full max-w-full flex-nowrap items-center gap-1 overflow-x-auto rounded-full border border-[#0B0E17]/[0.1] bg-[#EAEEF5] p-1 dark:border-white/[0.1] dark:bg-[#0B0E17] lg:w-auto"
+            className="flex w-full max-w-full flex-nowrap items-center gap-1 overflow-x-auto rounded-full border border-[#0B0E17]/[0.1] bg-[#EAEEF5] p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden dark:border-white/[0.1] dark:bg-[#0B0E17] lg:w-auto"
           >
             {FILTER_OPTIONS.map((option) => {
               const isActive = activeFilter === option.id;
@@ -85,7 +135,7 @@ export function PortfolioSection({
                   role="tab"
                   type="button"
                   aria-selected={isActive}
-                  onClick={() => setActiveFilter(option.id)}
+                  onClick={(event) => handleSelectFilter(option.id, event.currentTarget)}
                   className={`shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer sm:text-[0.8125rem] ${
                     isActive
                       ? 'bg-[#0B0E17] text-white dark:bg-white dark:text-[#07090F]'
