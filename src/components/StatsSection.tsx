@@ -1,5 +1,79 @@
+import { useEffect, useRef, useState } from 'react';
+import { useInView, useReducedMotion } from 'motion/react';
 import { STATS_ITEMS } from '../data/siteContent';
+import { toEnglishDigits, toPersianDigits } from '../utils/persian';
 import { ScrollReveal } from './ScrollReveal';
+
+interface CountUpNumberProps {
+  value: string;
+  delayMs?: number;
+  durationMs?: number;
+}
+
+function CountUpNumber({
+  value,
+  delayMs = 0,
+  durationMs = 2000,
+}: CountUpNumberProps) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const isInView = useInView(ref, { once: true, amount: 0.35 });
+  const prefersReducedMotion = useReducedMotion();
+
+  const parsedTarget = Number(toEnglishDigits(value).replace(/[^\d.-]/g, ''));
+  const isNumeric = Number.isFinite(parsedTarget) && parsedTarget > 0;
+  const [displayValue, setDisplayValue] = useState<string>(
+    isNumeric ? toPersianDigits(0) : value
+  );
+
+  useEffect(() => {
+    if (!isNumeric) {
+      setDisplayValue(value);
+      return;
+    }
+
+    if (prefersReducedMotion) {
+      setDisplayValue(toPersianDigits(parsedTarget));
+      return;
+    }
+
+    if (!isInView) return;
+
+    let rafId = 0;
+    let startTime: number | null = null;
+    const timeoutId = window.setTimeout(() => {
+      const step = (timestamp: number) => {
+        if (startTime === null) {
+          startTime = timestamp;
+        }
+        const elapsed = timestamp - startTime;
+        const progress = Math.min(elapsed / durationMs, 1);
+        // Smooth ease-out cubic for a calm deceleration into the final number
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const current = Math.round(parsedTarget * eased);
+        setDisplayValue(toPersianDigits(current));
+
+        if (progress < 1) {
+          rafId = window.requestAnimationFrame(step);
+        } else {
+          setDisplayValue(toPersianDigits(parsedTarget));
+        }
+      };
+
+      rafId = window.requestAnimationFrame(step);
+    }, delayMs);
+
+    return () => {
+      window.clearTimeout(timeoutId);
+      window.cancelAnimationFrame(rafId);
+    };
+  }, [delayMs, durationMs, isInView, isNumeric, parsedTarget, prefersReducedMotion, value]);
+
+  return (
+    <span ref={ref} aria-hidden="true">
+      {displayValue}
+    </span>
+  );
+}
 
 export function StatsSection() {
   return (
@@ -26,10 +100,21 @@ export function StatsSection() {
                     : 'md:pr-10'
               }`}
             >
-              <p className="inline-flex items-start gap-1 text-[clamp(2.9rem,5.4vw,4.65rem)] font-bold leading-none tracking-tight text-[#0B0E17] tabular-nums dark:text-white">
-                <span>{item.number}</span>
+              <p
+                data-stat-value={item.id}
+                aria-label={`${item.number}${item.suffix ?? ''}`}
+                className="inline-flex items-start gap-1 text-[clamp(2.9rem,5.4vw,4.65rem)] font-bold leading-none tracking-tight text-[#0B0E17] tabular-nums dark:text-white"
+              >
+                <CountUpNumber
+                  value={item.number}
+                  delayMs={idx * 180}
+                  durationMs={2000}
+                />
                 {item.suffix && (
-                  <span className="mt-1 text-[0.58em] font-semibold text-[#2B4CB3] dark:text-[#8CA4E8]">
+                  <span
+                    aria-hidden="true"
+                    className="mt-1 text-[0.58em] font-semibold text-[#2B4CB3] dark:text-[#8CA4E8]"
+                  >
                     {item.suffix}
                   </span>
                 )}
