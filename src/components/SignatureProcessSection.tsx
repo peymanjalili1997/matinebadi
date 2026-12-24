@@ -22,6 +22,17 @@ export function SignatureProcessSection({
   const [reachedCount, setReachedCount] = useState<number>(1);
   const [activeChapter, setActiveChapter] = useState<number>(0);
   const [railHeight, setRailHeight] = useState<number | null>(null);
+  const [isDesktop, setIsDesktop] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 768 : true
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 768px)');
+    const sync = () => setIsDesktop(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
 
   const { scrollYProgress } = useScroll({
     target: timelineRef,
@@ -34,6 +45,8 @@ export function SignatureProcessSection({
     mass: 0.85,
     restDelta: 0.001,
   });
+
+  const railProgress = isDesktop ? smoothProgress : scrollYProgress;
 
   const measureNodeThresholds = useCallback(() => {
     const firstDot = nodeRefs.current[0];
@@ -97,7 +110,7 @@ export function SignatureProcessSection({
       {/* Ambient sapphire light rendered as a lightweight radial gradient */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_55%_48%_at_92%_86%,rgba(43,76,179,0.1)_0%,rgba(43,76,179,0.03)_45%,rgba(247,248,250,0)_78%)] dark:bg-[radial-gradient(ellipse_55%_48%_at_92%_86%,rgba(28,56,140,0.34)_0%,rgba(16,32,82,0.14)_45%,rgba(7,9,15,0)_78%)]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_55%_48%_at_92%_86%,rgba(28,56,140,0.28)_0%,rgba(7,9,15,0)_74%)] md:bg-[radial-gradient(ellipse_55%_48%_at_92%_86%,rgba(28,56,140,0.34)_0%,rgba(16,32,82,0.14)_45%,rgba(7,9,15,0)_78%)]"
       />
 
       <div className="relative mx-auto max-w-[1320px] px-6 sm:px-10 lg:px-12">
@@ -128,8 +141,8 @@ export function SignatureProcessSection({
           >
             <motion.div
               data-testid="process-progress-rail"
-              style={{ scaleY: smoothProgress, transformOrigin: 'top center' }}
-              className="h-full w-full bg-gradient-to-b from-[#2B4CB3] via-[#0B0E17] to-[#0B0E17] shadow-[0_0_12px_rgba(43,76,179,0.28)] dark:from-[#8CA4E8] dark:via-white dark:to-white dark:shadow-[0_0_16px_rgba(255,255,255,0.65),0_0_28px_rgba(140,164,232,0.55)]"
+              style={{ scaleY: railProgress, transformOrigin: 'top center' }}
+              className="h-full w-full will-change-transform bg-gradient-to-b from-[#8CA4E8] via-white to-white md:shadow-[0_0_16px_rgba(255,255,255,0.65),0_0_28px_rgba(140,164,232,0.55)]"
             />
           </div>
 
@@ -151,16 +164,16 @@ export function SignatureProcessSection({
                       nodeRefs.current[idx] = el;
                     }}
                     aria-hidden="true"
-                    className={`absolute right-[6px] top-[10px] z-10 h-3 w-3 rounded-full border transition-all duration-700 sm:right-[8px] sm:top-[11px] ${
+                    className={`absolute right-[6px] top-[10px] z-10 h-3 w-3 rounded-full border transition-[transform,background-color,border-color] duration-500 sm:right-[8px] sm:top-[11px] md:transition-all md:duration-700 ${
                       isReached
-                        ? 'scale-110 border-[#0B0E17] bg-[#0B0E17] shadow-[0_0_12px_rgba(43,76,179,0.45)] dark:border-white dark:bg-white dark:shadow-[0_0_14px_rgba(255,255,255,0.9),0_0_30px_rgba(140,164,232,0.6)]'
-                        : 'border-[#0B0E17]/30 bg-[#F7F8FA] dark:border-white/30 dark:bg-[#07090F]'
+                        ? 'scale-110 border-white bg-white ring-4 ring-[#8CA4E8]/25 md:ring-0 md:shadow-[0_0_14px_rgba(255,255,255,0.9),0_0_30px_rgba(140,164,232,0.6)]'
+                        : 'border-white/30 bg-[#07090F]'
                     }`}
                   />
 
                   {/* Main chapter text */}
                   <div
-                    className={`transition-opacity duration-1000 lg:col-span-7 ${
+                    className={`transition-opacity duration-500 md:duration-1000 lg:col-span-7 ${
                       isCurrent
                         ? 'opacity-100'
                         : isReached
@@ -203,12 +216,12 @@ export function SignatureProcessSection({
                   {/* Merged thinking pillar on opposite side */}
                   {pillar && (
                     <div
-                      className={`border-r pr-5 transition-opacity duration-1000 lg:col-span-5 lg:mt-10 lg:pr-8 ${
+                      className={`border-r pr-5 transition-[opacity,border-color] duration-500 md:duration-1000 lg:col-span-5 lg:mt-10 lg:pr-8 ${
                         isCurrent
-                          ? 'border-[#0B0E17]/38 opacity-100 dark:border-white/35'
+                          ? 'border-white/35 opacity-100'
                           : isReached
-                            ? 'border-[#0B0E17]/[0.12] opacity-80 dark:border-white/[0.1]'
-                            : 'border-[#0B0E17]/[0.12] opacity-40 dark:border-white/[0.1]'
+                            ? 'border-white/[0.1] opacity-80'
+                            : 'border-white/[0.1] opacity-40'
                       }`}
                     >
                       <p className="text-xs font-medium text-[#2B4CB3] dark:text-[#8CA4E8]">
@@ -236,15 +249,15 @@ export function SignatureProcessSection({
                   nodeRefs.current[PROCESS_STAGES.length] = el;
                 }}
                 aria-hidden="true"
-                className={`absolute right-[6px] top-[26px] z-10 h-3 w-3 rounded-full border transition-all duration-700 sm:right-[8px] sm:top-[27px] ${
+                className={`absolute right-[6px] top-[26px] z-10 h-3 w-3 rounded-full border transition-[transform,background-color,border-color] duration-500 sm:right-[8px] sm:top-[27px] md:transition-all md:duration-700 ${
                   reachedCount >= TOTAL_CHAPTERS
-                    ? 'scale-110 border-[#0B0E17] bg-[#0B0E17] shadow-[0_0_14px_rgba(43,76,179,0.5)] dark:border-white dark:bg-white dark:shadow-[0_0_16px_rgba(255,255,255,0.95),0_0_34px_rgba(140,164,232,0.65)]'
-                    : 'border-[#0B0E17]/30 bg-[#F7F8FA] dark:border-white/30 dark:bg-[#07090F]'
+                    ? 'scale-110 border-white bg-white ring-4 ring-[#8CA4E8]/30 md:ring-0 md:shadow-[0_0_16px_rgba(255,255,255,0.95),0_0_34px_rgba(140,164,232,0.65)]'
+                    : 'border-white/30 bg-[#07090F]'
                 }`}
               />
 
               <div
-                className={`transition-opacity duration-1000 ${
+                className={`transition-opacity duration-500 md:duration-1000 ${
                   reachedCount >= TOTAL_CHAPTERS ? 'opacity-100' : 'opacity-45'
                 }`}
               >
