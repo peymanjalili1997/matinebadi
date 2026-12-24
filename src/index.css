@@ -1,0 +1,305 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@font-face {
+  font-family: "Dana";
+  src: url("https://cdn.jsdelivr.net/gh/AmirAbbasVafaee/persian-fonts-cdn@main/fonts/dana/DanaFaNum-Light.woff2") format("woff2");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+
+@font-face {
+  font-family: "Dana";
+  src: url("https://cdn.jsdelivr.net/gh/AmirAbbasVafaee/persian-fonts-cdn@main/fonts/dana/DanaFaNum-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+
+@font-face {
+  font-family: "Dana";
+  src: url("https://cdn.jsdelivr.net/gh/AmirAbbasVafaee/persian-fonts-cdn@main/fonts/dana/DanaFaNum-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+
+@font-face {
+  font-family: "Dana";
+  src: url("https://cdn.jsdelivr.net/gh/AmirAbbasVafaee/persian-fonts-cdn@main/fonts/dana/DanaFaNum-DemiBold.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+
+@font-face {
+  font-family: "Dana";
+  src: url("https://cdn.jsdelivr.net/gh/AmirAbbasVafaee/persian-fonts-cdn@main/fonts/dana/DanaFaNum-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+
+@font-face {
+  font-family: "Dana";
+  src: url("https://cdn.jsdelivr.net/gh/AmirAbbasVafaee/persian-fonts-cdn@main/fonts/dana/DanaFaNum-ExtraBold.woff2") format("woff2");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+
+@font-face {
+  font-family: "Dana";
+  src: url("https://cdn.jsdelivr.net/gh/AmirAbbasVafaee/persian-fonts-cdn@main/fonts/dana/DanaFaNum-Black.woff2") format("woff2");
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+
+@theme {
+  --color-obsidian-950: #05070c;
+  --color-obsidian-900: #07090f;
+  --color-obsidian-850: #0b0e17;
+  --color-obsidian-800: #111624;
+  --color-sapphire-muted: #8ca4e8;
+  --color-sapphire-glow: #1b2f6e;
+  --color-ink-primary: #ffffff;
+  --color-ink-secondary: #eef2fb;
+  --color-ink-muted: #98a2b6;
+  --color-ink-dim: #6f798f;
+
+  --font-sans: "Dana", "Vazirmatn", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-latin: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    direction: rtl;
+    background-color: #f7f8fa;
+    color: #0b0e17;
+    font-family: "Dana", "Vazirmatn", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    font-feature-settings: "ss01";
+    overflow-x: clip;
+  }
+
+  html.dark {
+    background-color: #07090f;
+    color: #eef2fb;
+  }
+
+  body {
+    background-color: #f7f8fa;
+    color: #0b0e17;
+    overflow-x: clip;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 220ms cubic-bezier(0.16, 1, 0.3, 1), color 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  html.dark body {
+    background-color: #07090f;
+    color: #eef2fb;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    font-family: inherit;
+  }
+
+  :focus-visible {
+    outline: 2px solid #2b4cb3;
+    outline-offset: 3px;
+  }
+
+  html.dark :focus-visible {
+    outline-color: #8ca4e8;
+  }
+}
+
+.font-latin {
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+/* Signature frosted sticky navigation (Light + Dark) */
+.obsidian-nav {
+  background: rgba(247, 248, 250, 0.86);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-bottom: 1px solid rgba(11, 14, 23, 0.08);
+}
+
+.dark .obsidian-nav {
+  background: rgba(7, 9, 15, 0.84);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Exact diagonal hero portrait slice mirrored for RTL (portrait on left) */
+.hero-diagonal-clip {
+  clip-path: polygon(0 0, 86% 0, 100% 100%, 0 100%);
+}
+
+@media (max-width: 1023px) {
+  .hero-diagonal-clip {
+    clip-path: none;
+  }
+}
+
+/* Subtle atmospheric field (soft architectural dot mist in Light, cosmic speck field in Dark) */
+.subtle-starfield {
+  background-image:
+    radial-gradient(1px 1px at 14% 22%, rgba(11, 14, 23, 0.08) 50%, transparent 100%),
+    radial-gradient(1px 1px at 32% 68%, rgba(43, 76, 179, 0.08) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 54% 18%, rgba(43, 76, 179, 0.07) 50%, transparent 100%),
+    radial-gradient(1px 1px at 76% 42%, rgba(11, 14, 23, 0.06) 50%, transparent 100%),
+    radial-gradient(circle at 50% 45%, rgba(43, 76, 179, 0.06) 0%, rgba(226, 232, 244, 0.25) 40%, rgba(247, 248, 250, 0) 76%);
+  background-size: 420px 420px, 520px 520px, 600px 600px, 480px 480px, 100% 100%;
+}
+
+.dark .subtle-starfield,
+.dark.subtle-starfield {
+  background-image:
+    radial-gradient(1px 1px at 14% 22%, rgba(255, 255, 255, 0.28) 50%, transparent 100%),
+    radial-gradient(1px 1px at 32% 68%, rgba(255, 255, 255, 0.2) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 54% 18%, rgba(180, 200, 255, 0.22) 50%, transparent 100%),
+    radial-gradient(1px 1px at 76% 42%, rgba(255, 255, 255, 0.18) 50%, transparent 100%),
+    radial-gradient(1px 1px at 88% 76%, rgba(255, 255, 255, 0.24) 50%, transparent 100%),
+    radial-gradient(1px 1px at 22% 84%, rgba(255, 255, 255, 0.16) 50%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 64% 82%, rgba(180, 200, 255, 0.2) 50%, transparent 100%),
+    radial-gradient(1px 1px at 46% 48%, rgba(255, 255, 255, 0.15) 50%, transparent 100%),
+    radial-gradient(circle at 50% 45%, rgba(27, 47, 110, 0.28) 0%, rgba(14, 24, 56, 0.14) 36%, rgba(7, 9, 15, 0) 72%);
+  background-size: 420px 420px, 520px 520px, 600px 600px, 480px 480px, 560px 560px, 460px 460px, 620px 620px, 500px 500px, 100% 100%;
+}
+
+/* Monochrome service showcase circular vignette */
+.service-orb-vignette {
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(11, 14, 23, 0) 46%,
+    rgba(11, 14, 23, 0.22) 76%,
+    rgba(11, 14, 23, 0.52) 100%
+  );
+}
+
+.dark .service-orb-vignette {
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(11, 14, 23, 0) 38%,
+    rgba(11, 14, 23, 0.65) 68%,
+    rgba(11, 14, 23, 1) 100%
+  );
+}
+
+/* Crisp high-contrast primary button (Obsidian in Light, Pure White in Dark) */
+.btn-white-primary {
+  background-color: #0b0e17;
+  color: #ffffff;
+  transition:
+    background-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn-white-primary:hover {
+  background-color: #1f273b;
+  transform: translateY(-1px);
+}
+
+.btn-white-primary:active {
+  transform: translateY(0);
+}
+
+.dark .btn-white-primary {
+  background-color: #ffffff;
+  color: #07090f;
+}
+
+.dark .btn-white-primary:hover {
+  background-color: #e6ebf7;
+}
+
+/* Hairline card surface (Light white gallery plate + Dark obsidian hairline card) */
+.obsidian-card {
+  background: #ffffff;
+  border: 1px solid rgba(11, 14, 23, 0.09);
+  transition:
+    border-color 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.obsidian-card:hover {
+  border-color: rgba(11, 14, 23, 0.22);
+  box-shadow: 0 14px 36px -22px rgba(11, 14, 23, 0.2);
+}
+
+.dark .obsidian-card {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.024) 0%,
+    rgba(255, 255, 255, 0.008) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: none;
+}
+
+.dark .obsidian-card:hover {
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow: none;
+}
+
+/* Portrait soft radial halo blending into canvas */
+.book-portrait-fade {
+  background: radial-gradient(
+    ellipse 68% 72% at 50% 42%,
+    rgba(247, 248, 250, 0) 56%,
+    rgba(247, 248, 250, 0.42) 84%,
+    rgba(247, 248, 250, 0.85) 100%
+  );
+}
+
+.dark .book-portrait-fade {
+  background: radial-gradient(
+    ellipse 64% 68% at 50% 42%,
+    rgba(7, 9, 15, 0) 46%,
+    rgba(7, 9, 15, 0.58) 78%,
+    rgba(7, 9, 15, 1) 100%
+  );
+}
+
+/* Footer bottom sapphire rise (Footer is always dark in both Light & Dark modes) */
+.footer-sapphire-glow {
+  background: radial-gradient(
+    ellipse 72% 90% at 50% 108%,
+    rgba(30, 56, 134, 0.52) 0%,
+    rgba(16, 30, 74, 0.24) 44%,
+    rgba(7, 9, 15, 0) 76%
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
